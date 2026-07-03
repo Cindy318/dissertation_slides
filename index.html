@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese Concepts of World Order — Prospectus Defense</title>
+
+<!-- Fonts: editorial serif pairing (Cormorant Garamond display + Source Serif 4 body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+/* ===========================================
+   THEME TOKENS  (edit here to reskin the deck)
+   =========================================== */
+:root {
+    --paper:     #f7f4ee;   /* warm cream page */
+    --paper-2:   #efe9df;   /* slightly deeper cream for panels */
+    --ink:       #201c18;   /* near-black warm ink */
+    --ink-soft:  #5f574d;   /* muted secondary text */
+    --accent:    #8a1c2b;   /* deep academic maroon (UMass nod) */
+    --accent-2:  #b25a49;   /* warm terracotta secondary accent */
+    --rule:      rgba(32,28,24,0.16);
+    --rule-soft: rgba(32,28,24,0.08);
+
+    --stage-bg:  #201c18;   /* letterbox color around the stage */
+    --slide-bg:  var(--paper);
+
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body:    'Source Serif 4', Georgia, serif;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur: 0.7s;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE — MANDATORY BASE STYLES
+   (full contents of viewport-base.css)
+   =========================================== */
+html, body {
+    width: 100%; height: 100%;
+    margin: 0; overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed; inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute; left: 0; top: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute; inset: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden; opacity: 0; pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active, .slide.visible {
+    visibility: visible; opacity: 1; pointer-events: auto; z-index: 1;
+}
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls {
+    position: fixed; left: 50%; bottom: 22px;
+    transform: translateX(-50%); z-index: 1000;
+}
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide {
+        position: relative; display: block !important;
+        visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+        width: 1920px; height: 1080px;
+        break-after: page; page-break-after: always;
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SLIDE FRAME  (editorial page furniture)
+   =========================================== */
+.slide { color: var(--ink); font-family: var(--font-body); }
+
+/* subtle paper atmosphere: faint vignette + hairline inner frame */
+.slide::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(120% 90% at 15% 0%, rgba(255,255,255,0.5), transparent 60%),
+        radial-gradient(120% 120% at 100% 100%, rgba(138,28,43,0.05), transparent 55%);
+    pointer-events: none;
+}
+.pad {
+    position: absolute; inset: 0;
+    padding: 96px 128px 104px;
+    display: flex; flex-direction: column;
+}
+
+/* running header on content slides */
+.runhead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    font-family: var(--font-body);
+    font-size: 21px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+}
+.runhead .rh-title { color: var(--accent); font-weight: 600; }
+.runhead .rh-page { font-variant-numeric: tabular-nums; }
+
+/* kicker label */
+.kicker {
+    font-size: 25px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+    display: flex; align-items: center; gap: 22px;
+}
+.kicker::before {
+    content: ""; width: 54px; height: 2px; background: var(--accent); display: inline-block;
+}
+
+/* headings */
+.headline {
+    font-family: var(--font-display);
+    font-weight: 600; line-height: 0.98; letter-spacing: -0.01em;
+    font-size: 96px; color: var(--ink);
+}
+.headline .em { font-style: italic; color: var(--accent); }
+.lead {
+    font-size: 40px; line-height: 1.32; color: var(--ink-soft);
+    font-weight: 400; max-width: 1360px;
+}
+.lead .ink { color: var(--ink); }
+
+/* thin divider */
+.hr { height: 1px; background: var(--rule); border: 0; }
+
+/* helper vertical rhythm */
+.stack > * + * { margin-top: var(--gap, 34px); }
+
+.pageno {
+    position: absolute; right: 128px; bottom: 54px;
+    font-size: 21px; color: var(--ink-soft);
+    letter-spacing: 0.14em; font-variant-numeric: tabular-nums;
+}
+.slug {
+    position: absolute; left: 128px; bottom: 54px;
+    font-size: 21px; color: var(--ink-soft);
+    letter-spacing: 0.2em; text-transform: uppercase;
+}
+
+/* ===========================================
+   REVEAL ANIMATION (staggered on slide entry)
+   =========================================== */
+.reveal {
+    opacity: 0; transform: translateY(26px);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+
+/* draw-in for the concept diagram rings */
+.ring { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.slide.visible .ring {
+    animation: draw 1.5s var(--ease) forwards;
+    animation-delay: var(--rd, 0.3s);
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ===========================================
+   TITLE SLIDE
+   =========================================== */
+.title-slide .pad { justify-content: center; }
+.title-eyebrow {
+    font-size: 26px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 40px;
+}
+.title-main {
+    font-family: var(--font-display);
+    font-weight: 600; font-size: 172px; line-height: 0.94; letter-spacing: -0.015em;
+    color: var(--ink); max-width: 1500px;
+}
+.title-sub {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 76px; line-height: 1.05; color: var(--accent); font-weight: 500;
+    margin-top: 20px;
+}
+.title-meta {
+    margin-top: 72px; padding-top: 30px;
+    border-top: 1px solid var(--rule);
+    display: flex; gap: 44px; align-items: baseline;
+    font-size: 30px; color: var(--ink-soft); letter-spacing: 0.02em;
+}
+.title-meta .name { color: var(--ink); font-weight: 600; letter-spacing: 0.04em; }
+.title-meta .dot { color: var(--accent); }
+.title-mark {
+    position: absolute; top: 96px; right: 128px;
+    font-family: var(--font-display); font-style: italic;
+    font-size: 30px; color: var(--ink-soft);
+}
+
+/* ===========================================
+   LISTS OF LABELLED ITEMS  (sub-questions, framework, etc.)
+   =========================================== */
+.items { display: flex; flex-direction: column; }
+.item {
+    display: grid; grid-template-columns: 220px 1fr; gap: 40px;
+    padding: 34px 0; border-top: 1px solid var(--rule);
+    align-items: baseline;
+}
+.item:last-child { border-bottom: 1px solid var(--rule); }
+.item .tag {
+    font-family: var(--font-display); font-style: italic; font-weight: 600;
+    font-size: 58px; color: var(--accent); line-height: 1;
+}
+.item .body { font-size: 37px; line-height: 1.3; color: var(--ink); }
+.item .body .muted { color: var(--ink-soft); }
+
+/* three-column card grid (framework) */
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.card {
+    background: var(--paper-2); border: 1px solid var(--rule);
+    padding: 44px 40px; border-radius: 4px;
+    display: flex; flex-direction: column; gap: 20px;
+}
+.card .num {
+    font-family: var(--font-display); font-style: italic; font-weight: 600;
+    font-size: 40px; color: var(--accent-2);
+}
+.card h3 {
+    font-family: var(--font-display); font-weight: 600; font-size: 46px;
+    line-height: 1.02; color: var(--ink);
+}
+.card p { font-size: 29px; line-height: 1.36; color: var(--ink-soft); }
+.card p .ink { color: var(--ink); }
+
+/* ===========================================
+   SLIDE 5 — CONCEPTS + NESTED DIAGRAM
+   =========================================== */
+.concept-grid { display: grid; grid-template-columns: 1fr 760px; gap: 72px; align-items: center; flex: 1; }
+.concept-list .cline { padding: 28px 0; border-top: 1px solid var(--rule); }
+.concept-list .cline:last-child { border-bottom: 1px solid var(--rule); }
+.concept-list .cname {
+    font-family: var(--font-display); font-weight: 600; font-size: 52px; line-height: 1.02; color: var(--ink);
+}
+.concept-list .cname b { color: var(--accent); font-style: italic; font-weight: 600; }
+.concept-list .crole { font-size: 30px; color: var(--ink-soft); margin-top: 6px; }
+.diagram-wrap { display: flex; justify-content: center; align-items: center; }
+.axis-label { font-size: 22px; fill: var(--ink-soft); letter-spacing: 0.06em; }
+.ring-label { font-family: var(--font-display); font-weight: 600; fill: var(--ink); }
+.ring-sub { fill: var(--ink-soft); }
+
+/* ===========================================
+   SLIDE 6 — THE SCALE
+   =========================================== */
+.scale { display: flex; flex-direction: column; flex: 1; justify-content: center; }
+.srow {
+    display: grid; grid-template-columns: 130px 430px 1fr; gap: 44px; align-items: center;
+    padding: 26px 0; border-top: 1px solid var(--rule);
+}
+.scale .srow:last-of-type { border-bottom: 1px solid var(--rule); }
+.srow .snum {
+    font-family: var(--font-display); font-weight: 700; font-size: 88px; line-height: 1;
+    color: var(--accent); text-align: center;
+}
+.srow.zero .snum { color: var(--ink-soft); opacity: 0.55; }
+.srow .sname { font-family: var(--font-display); font-weight: 600; font-size: 46px; color: var(--ink); line-height: 1.02; }
+.srow .sdesc { font-size: 30px; color: var(--ink-soft); line-height: 1.28; }
+.scale-note {
+    margin-top: 34px; font-size: 30px; color: var(--ink); font-style: italic;
+    font-family: var(--font-display); font-weight: 600;
+}
+.scale-note b { color: var(--accent); font-style: normal; }
+
+/* ===========================================
+   SLIDE 7 — TWO STAGES
+   =========================================== */
+.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; flex: 1; align-items: stretch; }
+.stage-card {
+    background: var(--paper-2); border: 1px solid var(--rule); border-radius: 4px;
+    padding: 56px 52px; display: flex; flex-direction: column; gap: 24px;
+    position: relative; overflow: hidden;
+}
+.stage-card .stnum {
+    font-family: var(--font-display); font-style: italic; font-weight: 700;
+    font-size: 130px; line-height: 0.8; color: rgba(138,28,43,0.14);
+    position: absolute; top: 24px; right: 40px;
+}
+.stage-card .sttag { font-size: 24px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.stage-card h3 { font-family: var(--font-display); font-weight: 600; font-size: 62px; color: var(--ink); line-height: 1; }
+.stage-card p { font-size: 32px; line-height: 1.34; color: var(--ink-soft); }
+.stages-foot {
+    margin-top: 40px; text-align: center;
+    font-family: var(--font-display); font-style: italic; font-weight: 600;
+    font-size: 40px; color: var(--ink);
+}
+.stages-foot b { color: var(--accent); font-style: normal; }
+
+/* ===========================================
+   SLIDE 8 — FOUR TIERS
+   =========================================== */
+.tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; flex: 1; align-content: center; }
+.tier {
+    border: 1px solid var(--rule); border-top: 5px solid var(--accent);
+    background: var(--paper-2); border-radius: 4px;
+    padding: 40px 32px; display: flex; flex-direction: column; gap: 18px;
+}
+.tier .tletter { font-family: var(--font-display); font-weight: 700; font-size: 68px; color: var(--accent); line-height: 0.9; }
+.tier .tchar { font-size: 27px; line-height: 1.28; color: var(--ink); font-weight: 600; }
+.tier .tdepth { font-size: 25px; color: var(--accent-2); font-style: italic; font-family: var(--font-display); font-weight: 600; }
+.tier .tven { font-size: 25px; color: var(--ink-soft); line-height: 1.3; margin-top: auto; }
+.tier-note {
+    margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--rule);
+    font-size: 29px; color: var(--ink-soft); line-height: 1.35;
+}
+.tier-note b { color: var(--ink); font-weight: 600; }
+
+/* ===========================================
+   SLIDE 9 — CONTRIBUTIONS
+   =========================================== */
+.contribs { display: flex; flex-direction: column; flex: 1; justify-content: center; }
+.contrib {
+    display: grid; grid-template-columns: 380px 1fr; gap: 52px; align-items: baseline;
+    padding: 38px 0; border-top: 1px solid var(--rule);
+}
+.contribs .contrib:last-child { border-bottom: 1px solid var(--rule); }
+.contrib .clabel {
+    font-family: var(--font-display); font-weight: 600; font-style: italic;
+    font-size: 56px; color: var(--accent); line-height: 1;
+}
+.contrib .ctext { font-size: 35px; line-height: 1.32; color: var(--ink); }
+
+/* ===========================================
+   SLIDE 10 — CHAPTERS
+   =========================================== */
+.chapters { display: flex; flex-direction: column; flex: 1; justify-content: center; }
+.chap {
+    display: grid; grid-template-columns: 150px 1fr; gap: 40px; align-items: baseline;
+    padding: 26px 0; border-top: 1px solid var(--rule);
+}
+.chapters .chap:last-child { border-bottom: 1px solid var(--rule); }
+.chap .cn {
+    font-family: var(--font-display); font-weight: 700; font-size: 52px; color: var(--accent-2); line-height: 1;
+}
+.chap .ct { font-size: 36px; line-height: 1.2; color: var(--ink); }
+.chap .ct b { color: var(--accent); font-weight: 600; }
+
+/* ===========================================
+   SLIDE 11 — CONCLUSION
+   =========================================== */
+.closing .pad { justify-content: center; }
+.closing-kicker {
+    font-size: 26px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 48px;
+}
+.closing-quote {
+    font-family: var(--font-display); font-weight: 600; font-size: 104px; line-height: 1.02;
+    letter-spacing: -0.01em; color: var(--ink); max-width: 1580px;
+}
+.closing-quote .em { font-style: italic; color: var(--accent); }
+.closing-sub {
+    margin-top: 46px; font-size: 40px; line-height: 1.34; color: var(--ink-soft); max-width: 1400px;
+}
+.closing-thanks {
+    margin-top: 68px; padding-top: 30px; border-top: 1px solid var(--rule);
+    font-family: var(--font-display); font-style: italic; font-size: 52px; color: var(--accent);
+}
+
+/* ===========================================
+   DECK CHROME (outside the stage)
+   =========================================== */
+.deck-controls {
+    display: flex; align-items: center; gap: 18px;
+    font-family: var(--font-body); color: #e9e3d8;
+    font-size: 15px; letter-spacing: 0.18em; background: rgba(0,0,0,0.32);
+    padding: 9px 16px; border-radius: 999px; backdrop-filter: blur(6px);
+    user-select: none;
+}
+.deck-controls button {
+    background: none; border: 0; color: #e9e3d8; cursor: pointer; font-size: 16px; opacity: 0.7;
+}
+.deck-controls button:hover { opacity: 1; }
+.deck-controls .count { font-variant-numeric: tabular-nums; min-width: 62px; text-align: center; }
+
+/* Inline edit affordance */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 18px; left: 18px; z-index: 10001;
+    background: rgba(0,0,0,0.4); color: #fff; border: 0; border-radius: 8px;
+    width: 44px; height: 44px; font-size: 18px; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--accent); }
+body.editing [contenteditable] { outline: 2px dashed rgba(138,28,43,0.5); outline-offset: 4px; border-radius: 2px; }
+.edit-hint {
+    position: fixed; top: 20px; left: 74px; z-index: 10001;
+    background: var(--accent); color: #fff; font-family: var(--font-body);
+    font-size: 14px; padding: 8px 14px; border-radius: 6px; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease; letter-spacing: 0.04em;
+}
+.edit-hint.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ============ SLIDE 1 — TITLE ============ -->
+    <section class="slide title-slide active">
+      <div class="pad">
+        <div class="title-mark reveal" style="--d:.05s">University of Massachusetts Amherst</div>
+        <div class="title-eyebrow reveal" style="--d:.1s">Dissertation Prospectus Defense</div>
+        <h1 class="title-main reveal" style="--d:.2s">Chinese Concepts of World Order</h1>
+        <div class="title-sub reveal" style="--d:.32s">From Rhetoric to Institutionalization</div>
+        <div class="title-meta reveal" style="--d:.46s">
+          <span class="name">Tieli Huang</span>
+          <span class="dot">·</span>
+          <span>Department of Political Science</span>
+          <span class="dot">·</span>
+          <span>June 22, 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 2 — THE PUZZLE ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Chinese Concepts of World Order</span><span class="rh-page">02</span></div>
+        <div class="stack" style="--gap:44px; margin-top:64px;">
+          <div class="kicker reveal" style="--d:.1s">The Puzzle</div>
+          <h2 class="headline reveal" style="--d:.18s">One concept, <span class="em">many depths.</span></h2>
+          <p class="lead reveal" style="--d:.28s">China advances its own concepts of world order. <span class="ink">CSFM, NTIR and Win-Win, and the GDI.</span> It offers them as alternatives or supplements to the liberal international order. The same concept sits in a preamble in one venue and in a binding rule in another. The field has no way to measure that spread.</p>
+        </div>
+        <div style="margin-top:auto; padding:40px 44px; background:var(--paper-2); border-left:5px solid var(--accent); border-radius:4px;" class="reveal">
+          <div style="font-size:23px; letter-spacing:0.24em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:14px;">Research Question</div>
+          <div style="font-family:var(--font-display); font-weight:600; font-size:46px; line-height:1.14; color:var(--ink);">To what extent has the Chinese government succeeded in recasting the norms of the international system, and how deeply are these concepts embedded?</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 3 — SUB-QUESTIONS ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Research Design</span><span class="rh-page">03</span></div>
+        <div class="kicker reveal" style="--d:.1s; margin-top:60px;">Three Sub-questions</div>
+        <div style="height:56px;"></div>
+        <div class="items">
+          <div class="item reveal" style="--d:.2s">
+            <div class="tag">How</div>
+            <div class="body">do Chinese concepts move from official Chinese discourse into the <span class="muted">official texts of international organizations?</span></div>
+          </div>
+          <div class="item reveal" style="--d:.32s">
+            <div class="tag">When</div>
+            <div class="body">does rhetorical presence become <span class="muted">procedural or rule level institutionalization?</span></div>
+          </div>
+          <div class="item reveal" style="--d:.44s">
+            <div class="tag">Why</div>
+            <div class="body">does receptivity vary <span class="muted">across international organizations?</span></div>
+          </div>
+        </div>
+        <p class="lead reveal" style="--d:.56s; font-size:33px; margin-top:56px;">How and when belong to mapping. Why belongs to explanation.</p>
+      </div>
+      <div class="slug">The Puzzle</div><div class="pageno">03</div>
+    </section>
+
+    <!-- ============ SLIDE 4 — THEORETICAL FRAMEWORK ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Theoretical Framework</span><span class="rh-page">04</span></div>
+        <div class="stack" style="--gap:20px; margin-top:56px;">
+          <div class="kicker reveal" style="--d:.1s">Theoretical Framework</div>
+          <h2 class="headline reveal" style="--d:.18s; font-size:82px;">Beyond <span class="em">integration versus revisionism.</span></h2>
+        </div>
+        <div class="cols3" style="margin-top:56px;">
+          <div class="card reveal" style="--d:.28s">
+            <div class="num">i.</div>
+            <h3>Norm Contestation</h3>
+            <p>Norms are outcomes of political contest, <span class="ink">not neutral shared language.</span> This is why the depth a concept reaches carries stakes.</p>
+          </div>
+          <div class="card reveal" style="--d:.4s">
+            <div class="num">ii.</div>
+            <h3>Diffusion &amp; Translation</h3>
+            <p>Concepts change form as they move. Classic models run West to rest. <span class="ink">I trace the reverse case, from a non Western rising power.</span></p>
+          </div>
+          <div class="card reveal" style="--d:.52s">
+            <div class="num">iii.</div>
+            <h3>Institutional Change</h3>
+            <p>Institutions change by layering and reinterpretation, <span class="ink">not by frontal replacement.</span> This grounds depth as the dependent variable.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 5 — THREE FOCAL CONCEPTS ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Three Focal Concepts</span><span class="rh-page">05</span></div>
+        <div class="kicker reveal" style="--d:.1s; margin-top:52px;">Three Focal Concepts</div>
+        <div class="concept-grid">
+          <div class="concept-list">
+            <div class="cline reveal" style="--d:.2s">
+              <div class="cname"><b>CSFM.</b> Community of Shared Future for Mankind</div>
+              <div class="crole">A worldview concept. An umbrella vision of international order.</div>
+            </div>
+            <div class="cline reveal" style="--d:.32s">
+              <div class="cname"><b>NTIR.</b> New Type of International Relations</div>
+              <div class="crole">A relational norm, with win-win cooperation. How states should interact.</div>
+            </div>
+            <div class="cline reveal" style="--d:.44s">
+              <div class="cname"><b>GDI.</b> Global Development Initiative</div>
+              <div class="crole">A programmatic initiative. Development focused, tied to concrete instruments.</div>
+            </div>
+          </div>
+          <div class="diagram-wrap reveal" style="--d:.4s">
+            <!-- Nested concentric rings: CSFM (outer) > NTIR (middle) > GDI (core) -->
+            <svg viewBox="0 0 700 660" width="720" role="img" aria-label="Nested diagram: CSFM contains NTIR which contains GDI">
+              <!-- axis annotations -->
+              <text x="20"  y="70"  class="axis-label">Broader scope</text>
+              <text x="680" y="70"  class="axis-label" text-anchor="end">Thinner substance</text>
+              <text x="20"  y="628" class="axis-label">Narrower scope</text>
+              <text x="680" y="628" class="axis-label" text-anchor="end">Denser substance</text>
+              <!-- rings -->
+              <circle class="ring" cx="350" cy="345" r="300" fill="rgba(138,28,43,0.03)" stroke="#8a1c2b" stroke-width="2" pathLength="1" style="--rd:.3s"/>
+              <circle class="ring" cx="350" cy="360" r="212" fill="rgba(138,28,43,0.05)" stroke="#8a1c2b" stroke-width="2" pathLength="1" style="--rd:.55s"/>
+              <circle class="ring" cx="350" cy="392" r="118" fill="rgba(138,28,43,0.12)" stroke="#8a1c2b" stroke-width="2.5" pathLength="1" style="--rd:.8s"/>
+              <!-- labels -->
+              <text x="350" y="100" text-anchor="middle" class="ring-label" font-size="30">CSFM</text>
+              <text x="350" y="130" text-anchor="middle" class="ring-sub" font-size="20">normative worldview</text>
+              <text x="350" y="205" text-anchor="middle" class="ring-label" font-size="27">NTIR &amp; Win-Win</text>
+              <text x="350" y="233" text-anchor="middle" class="ring-sub" font-size="19">how states interact</text>
+              <text x="350" y="388" text-anchor="middle" class="ring-label" font-size="25">GDI</text>
+              <text x="350" y="414" text-anchor="middle" class="ring-sub" font-size="18">concrete instruments</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 6 — THE SCALE ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Measuring Depth</span><span class="rh-page">06</span></div>
+        <div class="stack" style="--gap:16px; margin-top:48px;">
+          <div class="kicker reveal" style="--d:.1s">The Scale</div>
+          <h2 class="headline reveal" style="--d:.18s; font-size:72px;">Depth scored per <span class="em">document and concept.</span></h2>
+        </div>
+        <div class="scale" style="margin-top:20px;">
+          <div class="srow zero reveal" style="--d:.26s">
+            <div class="snum">0</div><div class="sname">Absence</div>
+            <div class="sdesc">The baseline. Marks where a concept first enters a venue.</div>
+          </div>
+          <div class="srow reveal" style="--d:.34s">
+            <div class="snum">1</div><div class="sname">Discursive Adoption</div>
+            <div class="sdesc">Rhetoric. Preambles, introductory remarks, non-binding declarations.</div>
+          </div>
+          <div class="srow reveal" style="--d:.42s">
+            <div class="snum">2</div><div class="sname">Procedural Embedding</div>
+            <div class="sdesc">Operational routine. Agenda items, reporting categories, policy instruments.</div>
+          </div>
+          <div class="srow reveal" style="--d:.5s">
+            <div class="snum">3</div><div class="sname">Rule-level Incorporation</div>
+            <div class="sdesc">Foundational charters, binding mandates, regulatory frameworks.</div>
+          </div>
+          <div class="scale-note reveal" style="--d:.6s">The unit of analysis is the <b>document and concept pair,</b> not the venue.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 7 — TWO STAGES ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Research Design</span><span class="rh-page">07</span></div>
+        <div class="kicker reveal" style="--d:.1s; margin-top:52px;">Two-Stage Design</div>
+        <div style="height:44px;"></div>
+        <div class="stages">
+          <div class="stage-card reveal" style="--d:.22s">
+            <div class="stnum">I</div>
+            <div class="sttag">Mapping</div>
+            <h3>Where, when,<br>how deep</h3>
+            <p>Systematic text analysis across four tiers of institutions. Scores every appearance of each concept.</p>
+          </div>
+          <div class="stage-card reveal" style="--d:.36s">
+            <div class="stnum">II</div>
+            <div class="sttag">Explanation</div>
+            <h3>Why depth<br>varies</h3>
+            <p>Structured cross venue comparison and process tracing of selected upgrade episodes.</p>
+          </div>
+        </div>
+        <div class="stages-foot reveal" style="--d:.5s">The map generates the variation. <b>The tracing explains it.</b></div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 8 — FOUR TIERS ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Corpus &amp; Venues</span><span class="rh-page">08</span></div>
+        <div class="kicker reveal" style="--d:.1s; margin-top:48px;">Venue Selection</div>
+        <div style="height:40px;"></div>
+        <div class="tiers">
+          <div class="tier reveal" style="--d:.2s">
+            <div class="tletter">A</div>
+            <div class="tchar">Universal, liberal anchored</div>
+            <div class="tdepth">Score 0 to 1</div>
+            <div class="tven">UNGA, UNHRC, IMF</div>
+          </div>
+          <div class="tier reveal" style="--d:.3s">
+            <div class="tletter">B</div>
+            <div class="tchar">Technical, mixed</div>
+            <div class="tdepth">Score 1 to 2</div>
+            <div class="tven">UNDP, FAO</div>
+          </div>
+          <div class="tier reveal" style="--d:.4s">
+            <div class="tletter">C</div>
+            <div class="tchar">China shaped</div>
+            <div class="tdepth">Score 2 to 3</div>
+            <div class="tven">AIIB, NDB, SCO</div>
+          </div>
+          <div class="tier reveal" style="--d:.5s">
+            <div class="tletter">D</div>
+            <div class="tchar">South-South forums</div>
+            <div class="tdepth">Score 2 to 3</div>
+            <div class="tven">FOCAC, BRICS, G77</div>
+          </div>
+        </div>
+        <div class="tier-note reveal" style="--d:.6s">Selection guarantees <b>variation in institutional design and issue area</b> across the full receptivity gradient. Depth is coded independently, after selection.</div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 9 — CONTRIBUTIONS ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Contributions</span><span class="rh-page">09</span></div>
+        <div class="kicker reveal" style="--d:.1s; margin-top:52px;">Contributions</div>
+        <div class="contribs">
+          <div class="contrib reveal" style="--d:.22s">
+            <div class="clabel">Empirical</div>
+            <div class="ctext">The first systematic, cross venue, multi concept mapping of Chinese normative institutionalization.</div>
+          </div>
+          <div class="contrib reveal" style="--d:.34s">
+            <div class="clabel">Methodological</div>
+            <div class="ctext">A replicable framework for measuring institutional depth, portable well beyond the China case.</div>
+          </div>
+          <div class="contrib reveal" style="--d:.46s">
+            <div class="clabel">Theoretical</div>
+            <div class="ctext">Norm diffusion assumes norms travel West to rest. This project traces the reverse case: a non Western rising power embedding its concepts inside existing institutions.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 10 — CHAPTER OUTLINE ============ -->
+    <section class="slide">
+      <div class="pad">
+        <div class="runhead reveal" style="--d:.05s"><span class="rh-title">Chapter Outline</span><span class="rh-page">10</span></div>
+        <div class="kicker reveal" style="--d:.1s; margin-top:48px;">Chapter Outline</div>
+        <div class="chapters">
+          <div class="chap reveal" style="--d:.2s"><div class="cn">1</div><div class="ct">More than unilateral rhetoric? <b>Concept evolution and the reshaping of global governance.</b></div></div>
+          <div class="chap reveal" style="--d:.3s"><div class="cn">2</div><div class="ct">Measuring institutionalization. <b>A three-level framework.</b></div></div>
+          <div class="chap reveal" style="--d:.4s"><div class="cn">3</div><div class="ct">Where do concepts travel? <b>Mapping discursive uptake across venues.</b></div></div>
+          <div class="chap reveal" style="--d:.5s"><div class="cn">4</div><div class="ct">When rhetoric becomes structure. <b>Conditions, thresholds, mechanisms.</b></div></div>
+          <div class="chap reveal" style="--d:.6s"><div class="cn">5</div><div class="ct">What sticks and what does not. <b>Pathways and limits.</b></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 11 — CONCLUSION ============ -->
+    <section class="slide closing">
+      <div class="pad">
+        <div class="closing-kicker reveal" style="--d:.1s">Conclusion</div>
+        <h2 class="closing-quote reveal" style="--d:.22s">The distance between a preamble and a binding rule is the distance between <span class="em">aspiration and architecture.</span></h2>
+        <p class="closing-sub reveal" style="--d:.4s">This project measures that distance. It shows whether the normative structure of global governance is shifting, or only being talked about.</p>
+        <div class="closing-thanks reveal" style="--d:.56s">Thank you. I welcome your questions.</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Deck chrome (outside the fixed stage) -->
+<nav class="deck-controls" aria-label="Slide navigation">
+  <button id="prevBtn" aria-label="Previous slide">‹</button>
+  <span class="count" id="counter">01 / 11</span>
+  <button id="nextBtn" aria-label="Next slide">›</button>
+</nav>
+
+<!-- Inline edit affordance -->
+<div class="edit-hotzone" title="Edit mode"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">✎</button>
+<div class="edit-hint" id="editHint">Edit mode — click any text · Ctrl+S to save</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Fixed 16:9 stage, keyboard / wheel / touch nav
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.current = 0;
+        this.stage = document.getElementById('deckStage');
+        this.counter = document.getElementById('counter');
+        this.setupScale();
+        this.setupKeyboard();
+        this.setupPointer();
+        this.setupButtons();
+        this.show(0);
+    }
+
+    setupScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.next(); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+            else if (e.key === 'Home') { e.preventDefault(); this.show(0); }
+            else if (e.key === 'End') { e.preventDefault(); this.show(this.slides.length - 1); }
+        });
+    }
+
+    setupPointer() {
+        // wheel
+        let wheelLock = false;
+        window.addEventListener('wheel', (e) => {
+            if (document.body.classList.contains('editing')) return;
+            if (wheelLock) return;
+            if (Math.abs(e.deltaY) < 24) return;
+            wheelLock = true;
+            e.deltaY > 0 ? this.next() : this.prev();
+            setTimeout(() => wheelLock = false, 600);
+        }, { passive: true });
+        // touch
+        let x0 = null;
+        window.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        window.addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) dx < 0 ? this.next() : this.prev();
+            x0 = null;
+        }, { passive: true });
+    }
+
+    setupButtons() {
+        document.getElementById('nextBtn').addEventListener('click', () => this.next());
+        document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+    }
+
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, idx) => {
+            const on = idx === this.current;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+        });
+        const n = String(this.current + 1).padStart(2, '0');
+        const t = String(this.slides.length).padStart(2, '0');
+        this.counter.textContent = `${n} / ${t}`;
+    }
+    next() { this.show(this.current + 1); }
+    prev() { this.show(this.current - 1); }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   INLINE EDITOR  (post-draft affordance)
+   Hover top-left hotzone or press E. Ctrl+S saves to localStorage.
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.toggle = document.getElementById('editToggle');
+        this.hint = document.getElementById('editHint');
+        this.editable = document.querySelectorAll('.headline, .lead, .item .body, .card h3, .card p, .concept-list .cname, .concept-list .crole, .srow .sname, .srow .sdesc, .stage-card h3, .stage-card p, .contrib .ctext, .chap .ct, .closing-quote, .closing-sub, .title-main, .title-sub');
+        this.restore();
+    }
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        this.toggle.classList.toggle('active', this.isActive);
+        this.hint.classList.toggle('show', this.isActive);
+        this.editable.forEach(el => el.setAttribute('contenteditable', this.isActive));
+        if (!this.isActive) this.hint.classList.remove('show');
+    }
+    save() {
+        const data = {};
+        this.editable.forEach((el, i) => data[i] = el.innerHTML);
+        localStorage.setItem('defenseDeckEdits', JSON.stringify(data));
+        this.flash('Saved');
+    }
+    restore() {
+        try {
+            const raw = localStorage.getItem('defenseDeckEdits');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            this.editable.forEach((el, i) => { if (data[i] !== undefined) el.innerHTML = data[i]; });
+        } catch (e) { /* ignore */ }
+    }
+    flash(msg) {
+        this.hint.textContent = msg;
+        this.hint.classList.add('show');
+        setTimeout(() => {
+            if (this.isActive) this.hint.textContent = 'Edit mode — click any text · Ctrl+S to save';
+            else this.hint.classList.remove('show');
+        }, 1200);
+    }
+}
+const editor = new InlineEditor();
+
+// Hotzone hover with 400ms grace period
+const hotzone = document.querySelector('.edit-hotzone');
+const editToggle = document.getElementById('editToggle');
+let hideTimeout = null;
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && !(e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true')) {
+        editor.toggleEditMode();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); }
+});
+</script>
+</body>
+</html>
